@@ -1,46 +1,55 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
+import React from "react";
+import { colors } from "../../constants/theme";
 
 export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
-        headerShown: true,
-        tabBarActiveTintColor: "#2563EB",
+        headerShown: false,
+        tabBarActiveTintColor: colors.accent,
+        tabBarInactiveTintColor: colors.textMuted,
+        tabBarStyle: {
+          backgroundColor: colors.card,
+          borderTopColor: colors.border,
+        },
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
-          title: "Domácí práce",
-          tabBarLabel: "Dnes",
+          title: 'Týden',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home-outline" color={color} size={size} />
+            <Ionicons name="calendar-outline" color={color} size={size} />
           ),
         }}
       />
 
       <Tabs.Screen
-        name="kids"
+        name="today"
         options={{
-          title: "Děti",
-          tabBarLabel: "Děti",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="happy-outline" color={color} size={size} />
-          ),
+          title: 'Dnes',
         }}
       />
 
       <Tabs.Screen
         name="animals"
         options={{
-          title: "Zvířata",
-          tabBarLabel: "Zvířata",
+          title: 'Zvířata & dřevo',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="paw-outline" color={color} size={size} />
           ),
         }}
       />
+
+      {/* Další taby můžeš přidat později */}
+      {/*
+      <Tabs.Screen
+        name="tasks"
+        options={{ ... }}
+      />
+      */}
     </Tabs>
   );
 }

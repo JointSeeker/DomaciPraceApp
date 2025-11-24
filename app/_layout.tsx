@@ -1,32 +1,30 @@
-import { useFonts } from "expo-font";
-import { SplashScreen, Stack } from "expo-router";
-import { useEffect } from "react";
-
-SplashScreen.preventAutoHideAsync();
+import { Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import React from "react";
+import { StyleSheet, View } from "react-native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { colors } from "../constants/theme";
 
 export default function RootLayout() {
-  const [loaded] = useFonts({
-    // můžeš si sem později dát vlastní fonty
-    // "Nunito-Regular": require("../assets/fonts/Nunito-Regular.ttf"),
-  });
-
-  useEffect(() => {
-    if (loaded) {
-      SplashScreen.hideAsync();
-    }
-  }, [loaded]);
-
-  if (!loaded) {
-    return null;
-  }
-
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="(tabs)" />
-      <Stack.Screen
-        name="modal"
-        options={{ presentation: "modal", title: "Nastavení" }}
-      />
-    </Stack>
+    <SafeAreaProvider>
+      <View style={styles.container}>
+        <StatusBar style="light" />
+        <Stack
+          screenOptions={{
+            headerShown: false,
+          }}
+        >
+          {/* Expo Router automaticky načte (tabs)/_layout.tsx jako tab navigator */}
+        </Stack>
+      </View>
+    </SafeAreaProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+});
