@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -10,20 +10,19 @@ import {
 } from 'react-native';
 
 import {
-  CHORE_ROLES,
-  ChoreRoleCode,
   colors,
-  FAMILY_MEMBERS,
-  getWeeklyAssignments,
-  MemberId,
   radius,
   spacing,
   typography,
 } from '../../constants/theme';
+import { useAppContext } from '../../context/AppContext';
+import type { MemberDayOverview } from '../../services/choreService';
+import { getTodayOverviewForHousehold } from '../../services/choreService';
 
 function formatDateRangeForWeek(date: Date) {
-  const day = date.getDay(); // 0 = Neděle, 1 = Pondělí...
-  const diffToMonday = (day + 6) % 7; // kolik dní zpět na pondělí
+  const day = date.getDay(); // 0 = neděle, 1 = pondělí...
+  const diffToMonday = (day + 6) % 7; // kolik dní zpět je pondělí
+
   const monday = new Date(date);
   monday.setDate(date.getDate() - diffToMonday);
 
@@ -38,31 +37,27 @@ function formatDateRangeForWeek(date: Date) {
   return `${fmt(monday)} – ${fmt(sunday)}`;
 }
 
-function findMember(memberId: MemberId) {
-  return FAMILY_MEMBERS.find((m) => m.id === memberId)!;
-}
-
-function findRole(roleCode: ChoreRoleCode) {
-  return CHORE_ROLES.find((r) => r.code === roleCode)!;
-}
-
 export default function HomeScreen() {
   const router = useRouter();
 
-  const [today] = useState(() => new Date());
-  const [kidsAtHome, setKidsAtHome] = useState(true);
+const { today, kidsAtHome, setKidsAtHome } = useAppContext();
 
-  const weeklyAssignments = useMemo(() => {
-    const raw = getWeeklyAssignments(today);
+  const overview: MemberDayOverview[] = useMemo(
+    () => getTodayOverviewForHousehold(today),
+    [today],
+  );
 
-    return raw.filter((a) => {
-      if (kidsAtHome) return true;
+  const weeklyAssignments = useMemo(
+    () =>
+      overview.filter(({ member }) => {
+        if (kidsAtHome) return true;
 
-      // když nejsou děti doma → schovat Viktora a Ariu
-      if (a.memberId === 'viktor' || a.memberId === 'aria') return false;
-      return true;
-    });
-  }, [today, kidsAtHome]);
+        // když nejsou děti doma → schovat Viktora a Ariu
+        if (member.id === 'viktor' || member.id === 'aria') return false;
+        return true;
+      }),
+    [overview, kidsAtHome],
+  );
 
   const weekRangeLabel = formatDateRangeForWeek(today);
 
@@ -89,10 +84,7 @@ export default function HomeScreen() {
         style={styles.scroll}
         contentContainerStyle={{ paddingBottom: spacing.xl }}
       >
-        {weeklyAssignments.map((assignment) => {
-          const member = findMember(assignment.memberId);
-          const role = findRole(assignment.roleCode);
-
+        {weeklyAssignments.map(({ member, role }) => {
           const isKid = member.type === 'kid9' || member.type === 'kid6';
 
           return (
@@ -127,14 +119,13 @@ export default function HomeScreen() {
                       <Text style={styles.memberTag}>• dospělý</Text>
                     )}
                   </Text>
-                  {member.age && (
-                    <Text style={styles.memberAge}>{member.age} let</Text>
-                  )}
+                  <Text style={styles.memberMeta}>
+                    Aktuální role: {role.code}
+                  </Text>
                 </View>
-                <Text style={styles.roleEmoji}>{role.emoji}</Text>
               </View>
 
-              <View style={styles.roleBody}>
+              <View style={styles.roleRow}>
                 <Text style={styles.roleName}>{role.name}</Text>
                 <Text style={styles.roleDesc}>
                   {isKid ? role.descriptionKids : role.descriptionAdult}
@@ -182,8 +173,6 @@ const styles = StyleSheet.create({
   label: {
     color: colors.text,
     ...typography.body,
-    flex: 1,
-    marginRight: spacing.md,
   },
   scroll: {
     flex: 1,
@@ -215,20 +204,19 @@ const styles = StyleSheet.create({
   },
   memberName: {
     color: colors.text,
-    ...typography.subtitle,
+    ...typography.body,
+    fontWeight: '600',
   },
   memberTag: {
     color: colors.textMuted,
     ...typography.small,
   },
-  memberAge: {
+  memberMeta: {
     color: colors.textMuted,
     ...typography.small,
+    marginTop: 2,
   },
-  roleEmoji: {
-    fontSize: 28,
-  },
-  roleBody: {
+  roleRow: {
     marginTop: spacing.sm,
   },
   roleName: {

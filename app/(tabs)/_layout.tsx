@@ -30,6 +30,19 @@ export default function TabsLayout() {
         name="today"
         options={{
           title: 'Dnes',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="people-outline" color={color} size={size} />
+          ),
+        }}
+      />
+
+      <Tabs.Screen
+        name="kids"
+        options={{
+          title: 'Děti',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="today-outline" color={color} size={size} />
+          ),
         }}
       />
 
