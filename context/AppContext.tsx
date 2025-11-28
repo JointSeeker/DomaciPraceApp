@@ -1,24 +1,18 @@
 import React, {
-    createContext,
-    ReactNode,
-    useContext,
-    useMemo,
-    useState,
+  createContext,
+  ReactNode,
+  useContext,
+  useMemo,
+  useState,
 } from 'react';
 import { MemberId } from '../constants/theme';
 
 interface AppContextValue {
   today: Date;
-
-  // domácnost – zatím klidně jen jedna, ale připravené na budoucí backend
   currentHouseholdId: string | null;
   setCurrentHouseholdId: (id: string | null) => void;
-
-  // kdo je v appce “aktivní” (pro pozdější personalizaci)
   currentMemberId: MemberId | null;
   setCurrentMemberId: (id: MemberId | null) => void;
-
-  // jestli jsou děti tenhle týden u nás
   kidsAtHome: boolean;
   setKidsAtHome: (value: boolean) => void;
 }
@@ -28,14 +22,15 @@ const AppContext = createContext<AppContextValue | undefined>(undefined);
 export function AppProvider({ children }: { children: ReactNode }) {
   const [today] = useState(() => new Date());
 
-  const [currentHouseholdId, setCurrentHouseholdId] = useState<string | null>(
-    null,
-  );
+  // ID aktuálně vybrané domácnosti.
+  // - nastaví ho AuthContext po přihlášení a načtení domácností.
+  // - pokud je null, obrazovky jako Today/Index zatím jen ukážou info, že není vybraná.
+  const [currentHouseholdId, setCurrentHouseholdId] =
+    useState<string | null>(null);
 
-  // výchozí člen – klidně nastavíš na sebe nebo na “vlasta” podle reality
-  const [currentMemberId, setCurrentMemberId] = useState<MemberId | null>(null);
+  const [currentMemberId, setCurrentMemberId] =
+    useState<MemberId | null>(null);
 
-  // výchozí chování stejné jako doteď
   const [kidsAtHome, setKidsAtHome] = useState<boolean>(true);
 
   const value = useMemo<AppContextValue>(
